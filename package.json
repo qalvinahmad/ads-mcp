@@ -1,0 +1,41 @@
+{
+  "name": "ads-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for mobile ad revenue: Google AdMob + Huawei Petal Ads in one place",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "ads-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "auth:admob": "node dist/authorize-admob.js",
+    "doctor": "node dist/doctor.js",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "admob",
+    "petal-ads",
+    "huawei-ads",
+    "ad-revenue",
+    "monetization"
+  ],
+  "author": "Alvin Ahmad (qalvinahmad)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "dotenv": "^17.2.0",
+    "google-auth-library": "^10.1.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.9.3"
+  }
+}
