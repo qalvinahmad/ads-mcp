@@ -2,7 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { AdmobClient, type AdmobReportSpec } from "./client.js";
 import {
-  assertYmd,
+  assertDateRange,
   ymdToDateObj,
   parseAdmobReportRows,
   extractAdmobCurrency,
@@ -57,9 +57,14 @@ const reportInputShape = {
     .describe("Sort conditions"),
   max_report_rows: z.coerce
     .number()
+    .int()
+    .min(1)
+    .max(100_000)
     .optional()
     .describe("Max rows to return (1-100000)"),
-  time_zone: z.string().optional().describe('IANA timezone, e.g. "Asia/Jakarta"'),
+  time_zone: z.string().optional().describe(
+    'Report timezone. AdMob currently accepts only "America/Los_Angeles"; omit to use the account timezone.',
+  ),
   currency_code: z
     .string()
     .optional()
@@ -85,8 +90,7 @@ type ReportInput = {
 };
 
 function buildReportSpec(input: ReportInput): AdmobReportSpec {
-  assertYmd(input.start_date, "start_date");
-  if (input.end_date) assertYmd(input.end_date, "end_date");
+  assertDateRange(input.start_date, input.end_date || input.start_date);
 
   const spec: AdmobReportSpec = {
     dateRange: {

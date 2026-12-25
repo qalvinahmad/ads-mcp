@@ -18,3 +18,6 @@ token.json
 
 # Local tooling
 .claude/
+
+# Packed tarballs
+*.tgz

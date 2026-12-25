@@ -7,10 +7,25 @@ export interface DateObj {
 const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function assertYmd(value: string, field: string): void {
-  if (!YMD_RE.test(value) || isNaN(new Date(`${value}T00:00:00Z`).getTime())) {
+  const parsed = new Date(`${value}T00:00:00Z`);
+  // JS rolls impossible dates over (2026-02-30 -> 2026-03-02), so round-trip it.
+  if (
+    !YMD_RE.test(value) ||
+    isNaN(parsed.getTime()) ||
+    parsed.toISOString().slice(0, 10) !== value
+  ) {
     throw new Error(
       `Invalid ${field} "${value}". Use YYYY-MM-DD format, e.g. 2026-07-01.`,
     );
+  }
+}
+
+/** Validate both ends of a date range and their order. */
+export function assertDateRange(start: string, end: string): void {
+  assertYmd(start, "start_date");
+  assertYmd(end, "end_date");
+  if (start > end) {
+    throw new Error(`start_date ${start} is after end_date ${end}.`);
   }
 }
 
@@ -21,7 +36,7 @@ export function ymdToDateObj(value: string): DateObj {
 
 export function daysAgoYmd(n: number): string {
   const d = new Date();
-  d.setDate(d.getDate() - n);
+  d.setUTCDate(d.getUTCDate() - n);
   return d.toISOString().slice(0, 10);
 }
 
@@ -84,7 +99,8 @@ export function extractAdmobCurrency(response: unknown): string | undefined {
 export function formatTable(rows: Array<Record<string, unknown>>): string {
   if (rows.length === 0) return "No data found.";
 
-  const keys = Object.keys(rows[0]);
+  // Networks omit empty values, so the first row may not have every column.
+  const keys = [...new Set(rows.flatMap((row) => Object.keys(row)))];
   const cells = rows.map((row) =>
     Object.fromEntries(keys.map((k) => [k, formatCell(row[k])])),
   );
@@ -125,9 +141,29 @@ export function textResult(text: string) {
   return { content: [{ type: "text" as const, text }] };
 }
 
+/** Error text that is safe to show: configured secrets and tokens are masked. */
+export function safeErrorMessage(err: unknown): string {
+  let text = err instanceof Error ? err.message : String(err);
+  const secrets = [
+    process.env.HUAWEI_CLIENT_SECRET,
+    process.env.HUAWEI_ADS_API_KEY,
+    process.env.HUAWEI_ADS_API_KEY?.split(":").slice(1).join(":"),
+  ];
+  for (const secret of secrets) {
+    const value = secret?.trim();
+    if (value) text = text.split(value).join("[redacted]");
+  }
+  return text
+    .replace(
+      /("?(?:access_token|refresh_token|id_token|client_secret)"?\s*[:=]\s*"?)[^"&\s,}]+/gi,
+      "$1[redacted]",
+    )
+    .replace(/(Bearer\s+)[^\s"']+/gi, "$1[redacted]");
+}
+
 /** Uniform MCP error result with an actionable message. */
 export function errorResult(err: unknown) {
-  const message = err instanceof Error ? err.message : String(err);
+  const message = safeErrorMessage(err);
   return {
     content: [{ type: "text" as const, text: `Error: ${message}` }],
     isError: true as const,

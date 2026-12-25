@@ -1,5 +1,10 @@
 import type { OAuth2Client } from "google-auth-library";
-import { getAuthenticatedClient, wrapAuthError } from "./auth.js";
+import {
+  AdmobAuthError,
+  REAUTH_HINT,
+  getAuthenticatedClient,
+  wrapAuthError,
+} from "./auth.js";
 import type { DateObj } from "../helpers.js";
 
 const BASE_URL = "https://admob.googleapis.com/v1";
@@ -22,9 +27,15 @@ export interface AdmobReportSpec {
   timeZone?: string;
 }
 
-/** Accepts "pub-123", "accounts/pub-123", or "ca-app-pub-123~x" prefixes and normalizes to "pub-...". */
+/** Accepts "pub-123", "accounts/pub-123" or an app ID "ca-app-pub-123~456" and returns "pub-123". */
 export function normalizeAccountId(accountId: string): string {
-  return accountId.replace(/^accounts\//, "");
+  const match = /^(?:accounts\/|ca-app-)?(pub-\d+)(?:[~/]\d+)?$/.exec(accountId.trim());
+  if (!match) {
+    throw new Error(
+      `Invalid AdMob account ID "${accountId}". Use the publisher ID, e.g. pub-1234567890123456.`,
+    );
+  }
+  return match[1];
 }
 
 export class AdmobClient {
@@ -53,12 +64,15 @@ export class AdmobClient {
         "Content-Type": "application/json",
       },
       body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(60_000),
     });
 
     if (!res.ok) {
       const text = await res.text();
       if (res.status === 401) {
-        throw wrapAuthError(new Error(`invalid_grant: ${text}`));
+        throw new AdmobAuthError(
+          `AdMob API 401: the access token was rejected (${text}). ${REAUTH_HINT}`,
+        );
       }
       if (res.status === 403) {
         throw new Error(

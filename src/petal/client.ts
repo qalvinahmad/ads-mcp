@@ -1,4 +1,5 @@
 import { config } from "../config.js";
+import { safeErrorMessage } from "../helpers.js";
 import {
   getHuaweiAccessToken,
   invalidateHuaweiToken,
@@ -111,6 +112,7 @@ export async function queryPetalReport(
         "Content-Type": "application/json;charset=utf-8",
       },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(60_000),
     });
   };
 
@@ -152,8 +154,7 @@ export async function testHuaweiToken(): Promise<{ ok: boolean; detail: string }
     await getHuaweiAccessToken();
     return { ok: true, detail: "OAuth token obtained successfully." };
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return { ok: false, detail: msg };
+    return { ok: false, detail: safeErrorMessage(err) };
   }
 }
 

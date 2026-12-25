@@ -4,6 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { registerAdmobTools } from "./admob/tools.js";
 import { registerPetalTools } from "./petal/tools.js";
 import { registerCombinedTools } from "./combined/tools.js";
+import { safeErrorMessage } from "./helpers.js";
 
 const server = new McpServer({
   name: "ads-mcp",
@@ -21,6 +22,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("Fatal error:", err);
+  console.error("Fatal error:", safeErrorMessage(err));
   process.exit(1);
 });

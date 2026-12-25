@@ -29,7 +29,7 @@ async function main() {
       "  Credentials:   MISSING — set HUAWEI_CLIENT_ID + HUAWEI_CLIENT_SECRET (or HUAWEI_ADS_API_KEY) in .env",
     );
   } else {
-    const source = process.env.HUAWEI_CLIENT_ID
+    const source = process.env.HUAWEI_CLIENT_ID && process.env.HUAWEI_CLIENT_SECRET
       ? "HUAWEI_CLIENT_ID/HUAWEI_CLIENT_SECRET"
       : "HUAWEI_ADS_API_KEY";
     console.log(`  Credentials:   OK (via ${source})`);

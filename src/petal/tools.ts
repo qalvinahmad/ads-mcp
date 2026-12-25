@@ -9,7 +9,7 @@ import {
   type PetalReportRow,
 } from "./client.js";
 import {
-  assertYmd,
+  assertDateRange,
   daysAgoYmd,
   formatTable,
   jsonBlock,
@@ -131,9 +131,8 @@ export function registerPetalTools(server: McpServer): void {
     },
     async (input) => {
       try {
-        assertYmd(input.start_date, "start_date");
         const endDate = input.end_date || input.start_date;
-        assertYmd(endDate, "end_date");
+        assertDateRange(input.start_date, endDate);
 
         const filtering: Record<string, unknown> = {};
         const currency = (input.currency || config.huawei.defaultCurrency).toUpperCase();
@@ -199,8 +198,7 @@ export function registerPetalTools(server: McpServer): void {
       try {
         const end = end_date || daysAgoYmd(1);
         const start = start_date || daysAgoYmd(days ?? 7);
-        assertYmd(start, "start_date");
-        assertYmd(end, "end_date");
+        assertDateRange(start, end);
         const cur = (currency || config.huawei.defaultCurrency).toUpperCase();
 
         const res = await queryPetalReport({
@@ -253,8 +251,7 @@ export function registerPetalTools(server: McpServer): void {
       try {
         const start = start_date || daysAgoYmd(7);
         const end = end_date || daysAgoYmd(1);
-        assertYmd(start, "start_date");
-        assertYmd(end, "end_date");
+        assertDateRange(start, end);
         const cur = (currency || config.huawei.defaultCurrency).toUpperCase();
 
         const groupBy = ["STAT_BREAK_DOWNS_APP_ID"];

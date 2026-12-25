@@ -7,7 +7,7 @@ import { queryPetalReport, testHuaweiToken } from "../petal/client.js";
 import { hasHuaweiCredentials } from "../petal/auth.js";
 import { config, getHuaweiCredentials } from "../config.js";
 import {
-  assertYmd,
+  assertDateRange,
   ymdToDateObj,
   daysAgoYmd,
   parseAdmobReportRows,
@@ -15,6 +15,7 @@ import {
   formatTable,
   sumBy,
   textResult,
+  safeErrorMessage,
   errorResult,
 } from "../helpers.js";
 
@@ -71,7 +72,7 @@ async function admobSummary(
     return {
       network: "AdMob",
       status: "error",
-      error: err instanceof Error ? err.message : String(err),
+      error: safeErrorMessage(err),
     };
   }
 }
@@ -111,7 +112,7 @@ async function petalSummary(
     return {
       network: "Petal Ads",
       status: "error",
-      error: err instanceof Error ? err.message : String(err),
+      error: safeErrorMessage(err),
     };
   }
 }
@@ -156,8 +157,7 @@ export function registerCombinedTools(server: McpServer): void {
       try {
         const end = end_date || daysAgoYmd(1);
         const start = start_date || daysAgoYmd(days ?? 7);
-        assertYmd(start, "start_date");
-        assertYmd(end, "end_date");
+        assertDateRange(start, end);
         const cur = (currency || "USD").toUpperCase();
 
         const [admob, petal] = await Promise.all([
@@ -247,7 +247,7 @@ export function registerCombinedTools(server: McpServer): void {
             "  Credentials: MISSING — set HUAWEI_CLIENT_ID + HUAWEI_CLIENT_SECRET (or HUAWEI_ADS_API_KEY) in .env",
           );
         } else {
-          const source = process.env.HUAWEI_CLIENT_ID
+          const source = process.env.HUAWEI_CLIENT_ID && process.env.HUAWEI_CLIENT_SECRET
             ? "HUAWEI_CLIENT_ID/HUAWEI_CLIENT_SECRET"
             : "HUAWEI_ADS_API_KEY";
           lines.push(`  Credentials: configured via ${source}`);

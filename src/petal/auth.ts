@@ -53,6 +53,7 @@ export async function getHuaweiAccessToken(): Promise<string> {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded;charset=utf-8" },
     body: body.toString(),
+    signal: AbortSignal.timeout(30_000),
   });
 
   const text = await res.text();
@@ -67,11 +68,11 @@ export async function getHuaweiAccessToken(): Promise<string> {
   try {
     json = JSON.parse(text);
   } catch {
-    throw new PetalAuthError(`Unexpected Huawei OAuth response: ${text}`);
+    throw new PetalAuthError(`Huawei OAuth returned a response that is not JSON (HTTP ${res.status}).`);
   }
 
   if (!json.access_token) {
-    throw new PetalAuthError(`Huawei OAuth response missing access_token: ${text}`);
+    throw new PetalAuthError(`Huawei OAuth response has no access_token (fields: ${Object.keys(json).join(", ") || "none"}).`);
   }
 
   cached = {

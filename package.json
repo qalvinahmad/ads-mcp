@@ -12,7 +12,8 @@
     "start": "node dist/index.js",
     "auth:admob": "node dist/authorize-admob.js",
     "doctor": "node dist/doctor.js",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "test": "npm run build && node --test test/*.test.mjs"
   },
   "keywords": [
     "mcp",
@@ -29,13 +30,23 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.27.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "dotenv": "^17.2.0",
     "google-auth-library": "^10.1.0",
-    "zod": "^3.25.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
     "typescript": "^5.9.3"
-  }
+  },
+  "files": [
+    "dist",
+    ".env.example"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qalvinahmad/ads-mcp.git"
+  },
+  "homepage": "https://github.com/qalvinahmad/ads-mcp#readme",
+  "bugs": "https://github.com/qalvinahmad/ads-mcp/issues"
 }

@@ -1,3 +1,5 @@
+<img src="assets/logo.png" alt="ads-mcp logo" width="96">
+
 # ads-mcp
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server that puts your mobile ad revenue in one conversational interface: **Google AdMob** and **Huawei Petal Ads** (Publisher Service), side by side.
@@ -10,6 +12,10 @@ Ask Claude things like:
 "Break down my Petal Ads revenue by app"
 "Compare yesterday's eCPM by country"
 ```
+
+![Revenue overview across both networks, sample data](assets/previews/preview-1.png)
+
+*Output of the real server with mocked API responses (sample data).*
 
 ## Tools
 
@@ -38,6 +44,8 @@ All tools are read-only — this server never mutates your ad accounts.
 ## Setup
 
 ### 1. Install and build
+
+> Install from this repository. The npm package named `ads-mcp` is an unrelated project by another author, so do not run `npx ads-mcp`.
 
 ```bash
 git clone https://github.com/qalvinahmad/ads-mcp.git
@@ -85,6 +93,7 @@ No browser flow is needed — Petal Ads uses OAuth client-credentials (server-to
 ```bash
 npm run doctor    # checks both networks; tests the Huawei token endpoint
 npm run smoke     # boots the server and validates the MCP handshake + tool list
+npm test          # calls all 11 tools against mocked APIs; needs no credentials
 ```
 
 ## Register with an MCP client
@@ -139,7 +148,15 @@ Configuration is read from `ads-mcp/.env` automatically (the server resolves it 
 - `secrets/` and `.env` are gitignored — never commit credentials.
 - The AdMob token file is written with `0600` permissions.
 - Huawei access tokens are cached in memory only.
+- Error messages mask configured secrets and tokens before they reach the client or the log.
+- The one-time Google sign-in listens on `127.0.0.1` only and checks the OAuth `state` value.
 - All tools are read-only against both ad networks.
+
+## Limits
+
+- AdMob reports accept only `America/Los_Angeles` as `time_zone`; leave it out to use the account timezone.
+- `petal_apps_performance` reads the first 1,000 rows. Use `petal_report` with `page` for more.
+- The tests use mocked responses, not live AdMob or Petal Ads accounts.
 
 ## API references
 
@@ -150,6 +167,8 @@ Configuration is read from `ads-mcp/.env` automatically (the server resolves it 
 
 - AdMob client and OAuth flow adapted from [willhou/admob-mcp](https://github.com/willhou/admob-mcp) (MIT).
 - Petal Ads integration follows the official [HMS-Core/hms-ads-severdemo](https://github.com/HMS-Core/hms-ads-severdemo) reference.
+
+Independent project, not affiliated with or endorsed by Google or Huawei. AdMob and Petal Ads are trademarks of their owners.
 
 ## License
 
