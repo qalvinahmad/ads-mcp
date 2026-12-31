@@ -17,6 +17,12 @@ Ask Claude things like:
 
 *Output of the real server with mocked API responses (sample data).*
 
+## Preview
+
+| | | |
+|---|---|---|
+| <img src="assets/previews/preview-2.png" alt="Ads MCP preview 2" /> | <img src="assets/previews/preview-3.png" alt="Ads MCP preview 3" /> | <img src="assets/previews/preview-4.png" alt="Ads MCP preview 4" /> |
+
 ## Tools
 
 | Tool | Network | Description |
@@ -162,6 +168,25 @@ Configuration is read from `ads-mcp/.env` automatically (the server resolves it 
 
 - [AdMob API v1](https://developers.google.com/admob/api/v1/getting-started) (`admob.googleapis.com/v1`)
 - [Petal Ads Publisher Service Reporting API](https://developer.huawei.com/consumer/en/doc/development/HMSCore-References/query-publisher-service-reports-0000001050933546) (`ads.cloud.huawei.com/openapi/monetization/reports/v1/publisher`)
+
+## Tech stack
+
+TypeScript · Node.js · Model Context Protocol · Zod · google-auth-library
+
+## How it works
+
+1. Your MCP client starts the server as a local process and talks to it over standard input and output. Nothing listens on a network port.
+2. Each network has its own sign-in. AdMob uses the OAuth token saved by `npm run auth:admob`. Petal Ads exchanges the client ID and secret for a short-lived token, kept in memory and renewed a minute before it expires.
+3. When the assistant calls a tool, the input is checked, the date range is validated, and one report request goes to the network's own API.
+4. The rows that come back are turned into the same shape for both networks, so `ads_revenue_overview` can put daily earnings, impressions and clicks side by side.
+5. If one network fails, the overview still shows the other one and reports the error. Secrets are removed from error messages first.
+
+The code is split the same way: `src/admob`, `src/petal`, and `src/combined` for the tools that use both.
+
+## Documentation
+
+- [Documentation](docs/README.md): features, platforms and how to try it
+- [Changelog](CHANGELOG.md): what changed and when
 
 ## Credits
 
