@@ -173,3 +173,9 @@ Independent project, not affiliated with or endorsed by Google or Huawei. AdMob 
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+| | |
+|---|---|
+| ![](assets/previews/preview-5.png) | ![](assets/previews/preview-6.png) |
+
+[Watch the demo video](assets/demo.mp4)
